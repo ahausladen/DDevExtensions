@@ -199,14 +199,16 @@ begin
             if Group.Projects[I].ProjectType <> sPackage then
             begin
               OtherProject := DelphiInterfaceToObject(Group.Projects[I]);
-              if (OtherProject <> CompileProject) and InheritsFromClassName(OtherProject, 'TCustomCodeIProject') then
+              if InheritsFromClassName(OtherProject, 'TCustomCodeIProject') then
               begin
                 {$IF CompilerVersion >= 23.0} // XE2+
                 for PlatformName in Group.Projects[I].SupportedPlatforms do
-                  ClearCompStatePlatform(TCustomCodeIProject_GetCompState(OtherProject, PlatformName), PlatformName);
+                  if (OtherProject <> CompileProject) or not SameText(PlatformName, BuildInfo.Platform) then
+                    ClearCompStatePlatform(TCustomCodeIProject_GetCompState(OtherProject, PlatformName), PlatformName);
                 {$ELSE}
                 PlatformName := 'Win32';
-                ClearCompStatePlatform(TCustomCodeIProject_GetCompState(OtherProject), PlatformName);
+                if OtherProject <> CompileProject then
+                  ClearCompStatePlatform(TCustomCodeIProject_GetCompState(OtherProject), PlatformName);
                 {$IFEND}
               end;
             end;
